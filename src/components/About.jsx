@@ -1,82 +1,54 @@
 import { about } from '../data/about';
 import { Reveal } from './Reveal';
+import { Section, SectionHeader } from './Section';
 
 export function About() {
   return (
-    <section
-      id="about"
-      aria-labelledby="about-heading"
-      className="border-b py-14 sm:py-16"
-      style={{ borderColor: 'var(--border)' }}
-    >
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <h2
-          id="about-heading"
-          className="text-2xl font-bold tracking-tight"
-          style={{ color: 'var(--text-primary)' }}
-        >
-          About
-        </h2>
-
-        <div className="mt-6 grid gap-8 lg:grid-cols-12">
-          <Reveal className="space-y-4 lg:col-span-7">
+    <Section id="about" tone="alt">
+      <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <Reveal className="lg:col-span-7">
+          <SectionHeader id="about" title="About" />
+          <div className="mt-5 space-y-4">
             {about.paragraphs.map((text) => (
               <p
                 key={text}
-                className="max-w-[65ch] text-base leading-relaxed"
+                className="max-w-[65ch] text-[1.0625rem] leading-relaxed"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 {text}
               </p>
             ))}
-          </Reveal>
+          </div>
+        </Reveal>
 
-          <Reveal delay={0.05} className="lg:col-span-5">
-            <h3
-              className="font-mono text-xs font-semibold uppercase tracking-wider"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              Leadership
-            </h3>
-            <div className="mt-3 space-y-3">
-              {about.leadership.map((item) => (
-                <div
-                  key={`${item.role}-${item.organization}`}
-                  className="rounded-lg border p-4"
-                  style={{
-                    borderColor: 'var(--border)',
-                    backgroundColor: 'var(--bg-surface)',
-                  }}
-                >
-                  <div
-                    className="text-sm font-semibold"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    {item.role}
-                  </div>
-                  <div className="mt-0.5 text-sm" style={{ color: 'var(--text-secondary)' }}>
+        <Reveal delay={0.05} className="lg:col-span-5 lg:pt-1">
+          <h3 className="eyebrow">Leadership</h3>
+          <ul className="mt-3 space-y-5 border-l-2 pl-5" style={{ borderColor: 'var(--accent-border)' }}>
+            {about.leadership.map((item) => (
+              <li key={`${item.role}-${item.organization}`}>
+                <p className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  {item.role}
+                  <span className="font-normal" style={{ color: 'var(--text-secondary)' }}>
+                    {' · '}
                     {item.organization}
-                  </div>
-                  <div
-                    className="mt-1 font-mono text-xs"
-                    style={{ color: 'var(--text-muted)' }}
+                  </span>
+                </p>
+                <p className="mt-0.5 font-mono text-[13px]" style={{ color: 'var(--text-muted)' }}>
+                  {item.period}
+                </p>
+                {item.summary && (
+                  <p
+                    className="mt-1.5 text-[0.9375rem] leading-relaxed"
+                    style={{ color: 'var(--text-secondary)' }}
                   >
-                    {item.period}
-                  </div>
-                  {item.summary && (
-                    <p
-                      className="mt-2 text-xs leading-relaxed"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
-                      {item.summary}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </div>
+                    {item.summary}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </div>
-    </section>
+    </Section>
   );
 }

@@ -1,78 +1,84 @@
+import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { experience } from '../data/experience';
 import { Reveal } from './Reveal';
+import { Section, SectionHeader } from './Section';
+
+const MOBILE_VISIBLE = 2;
+
+function ExperienceEntry({ entry }) {
+  const [expanded, setExpanded] = useState(false);
+  const hiddenCount = Math.max(entry.highlights.length - MOBILE_VISIBLE, 0);
+  const listId = `${entry.id}-highlights`;
+
+  return (
+    <div className="grid gap-x-10 gap-y-2 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 lg:block">
+        <p className="font-mono text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
+          {entry.period}
+        </p>
+        <p className="meta lg:mt-1">{entry.location}</p>
+      </div>
+
+      <div>
+        <h3 className="text-lg font-semibold leading-snug sm:text-xl" style={{ color: 'var(--text-primary)' }}>
+          {entry.role}
+          <span style={{ color: 'var(--text-secondary)' }}>, {entry.organization}</span>
+        </h3>
+
+        <ul
+          id={listId}
+          className="mt-3 max-w-[72ch] space-y-2.5 text-base leading-relaxed"
+          style={{ color: 'var(--text-secondary)' }}
+        >
+          {entry.highlights.map((bullet, index) => {
+            const collapsible = index >= MOBILE_VISIBLE && !expanded;
+            return (
+              <li key={bullet} className={`gap-2.5 ${collapsible ? 'hidden md:flex' : 'flex'}`}>
+                <span
+                  className="mt-[0.6875rem] h-1.5 w-1.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: 'var(--text-muted)' }}
+                  aria-hidden="true"
+                />
+                <span>{bullet}</span>
+              </li>
+            );
+          })}
+        </ul>
+
+        {hiddenCount > 0 && (
+          <button
+            type="button"
+            className="action-link -ml-2.5 mt-1 md:hidden"
+            aria-expanded={expanded}
+            aria-controls={listId}
+            onClick={() => setExpanded((prev) => !prev)}
+          >
+            {expanded ? 'Show less' : `Show ${hiddenCount} more`}
+            <ChevronDown
+              className="h-4 w-4 transition-transform motion-reduce:transition-none"
+              style={{ transform: expanded ? 'rotate(180deg)' : undefined }}
+              aria-hidden="true"
+            />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export function Experience() {
   return (
-    <section
-      id="experience"
-      aria-labelledby="experience-heading"
-      className="border-b py-14 sm:py-16"
-      style={{ borderColor: 'var(--border)' }}
-    >
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <h2
-          id="experience-heading"
-          className="text-2xl font-bold tracking-tight"
-          style={{ color: 'var(--text-primary)' }}
-        >
-          Experience
-        </h2>
+    <Section id="experience">
+      <SectionHeader id="experience" title="Experience" />
 
-        <ol
-          className="mt-8 space-y-8 border-l pl-6"
-          style={{ borderColor: 'var(--border-strong)' }}
-        >
-          {experience.map((entry, index) => (
-            <li key={entry.id} className="relative">
-              <span
-                className="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2"
-                style={{
-                  borderColor: 'var(--accent)',
-                  backgroundColor: 'var(--bg-canvas)',
-                }}
-                aria-hidden="true"
-              />
-              <Reveal delay={index * 0.05}>
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                  <div>
-                    <h3
-                      className="text-lg font-semibold"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      {entry.role}, {entry.organization}
-                    </h3>
-                    <p className="font-mono text-xs" style={{ color: 'var(--text-muted)' }}>
-                      {entry.location}
-                    </p>
-                  </div>
-                  <span
-                    className="font-mono text-xs font-medium"
-                    style={{ color: 'var(--text-muted)' }}
-                  >
-                    {entry.period}
-                  </span>
-                </div>
-
-                <ul
-                  className="mt-3 max-w-[70ch] space-y-2 text-sm leading-relaxed"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  {entry.highlights.map((bullet) => (
-                    <li key={bullet} className="flex gap-2.5">
-                      <span
-                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: 'var(--border-strong)' }}
-                        aria-hidden="true"
-                      />
-                      <span>{bullet}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
+      <div className="mt-7 divide-y md:mt-9">
+        {experience.map((entry, index) => (
+          <Reveal key={entry.id} delay={index * 0.05} className="py-7 [border-color:var(--border)] first:pt-0 last:pb-0 md:py-9">
+            <ExperienceEntry entry={entry} />
+          </Reveal>
+        ))}
       </div>
-    </section>
+    </Section>
   );
 }
