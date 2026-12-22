@@ -1,46 +1,28 @@
 /**
- * @typedef {Object} SkillGroup
- * @property {string} category
- * @property {string[]} items
+ * Four plain lines of technical skills (no badges or progress bars).
+ *
+ * @typedef {Object} SkillLine
+ * @property {string} label
+ * @property {string} items
  */
 
-/** @type {SkillGroup[]} */
-export const skillGroups = [
+/** @type {SkillLine[]} */
+export const skillLines = [
   {
-    category: 'Languages',
-    items: ['Python', 'JavaScript', 'Java', 'C', 'C++', 'SQL', 'HTML', 'CSS'],
+    label: 'Languages',
+    items: 'Python, JavaScript, Java, C, C++, SQL',
   },
   {
-    category: 'Frontend',
-    items: ['React', 'Tailwind CSS', 'Vite', 'D3.js'],
+    label: 'Web & Data',
+    items: 'React, Tailwind CSS, FastAPI, Node.js, Express, PostgreSQL, MongoDB, SQLite, Qdrant',
   },
   {
-    category: 'Backend',
-    items: ['FastAPI', 'Node.js', 'Express', 'REST APIs'],
+    label: 'AI & Agents',
+    items:
+      'PyTorch, LangGraph, LangChain, MCP, Hugging Face Transformers, YOLOv8, Stable Diffusion, ControlNet',
   },
   {
-    category: 'AI/ML & GenAI',
-    items: [
-      'PyTorch',
-      'TensorFlow',
-      'scikit-learn',
-      'Hugging Face Transformers',
-      'LangChain',
-      'LangGraph',
-      'MCP',
-      'Stable Diffusion',
-      'ControlNet',
-      'OpenCV',
-      'Pandas',
-      'NumPy',
-    ],
-  },
-  {
-    category: 'Databases',
-    items: ['PostgreSQL', 'MongoDB', 'MySQL', 'SQLite', 'Qdrant'],
-  },
-  {
-    category: 'DevOps, Cloud & Tools',
-    items: ['Docker', 'Kubernetes', 'GCP', 'Git', 'GitHub Actions', 'n8n'],
+    label: 'Infrastructure',
+    items: 'Docker, Kubernetes, GCP, Git, GitHub Actions, n8n',
   },
 ];

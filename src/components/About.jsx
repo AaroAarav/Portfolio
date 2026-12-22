@@ -1,54 +1,95 @@
 import { about } from '../data/about';
-import { Reveal } from './Reveal';
-import { Section, SectionHeader } from './Section';
+import { certifications, education } from '../data/credentials';
+import { skillLines } from '../data/skills';
 
 export function About() {
   return (
-    <Section id="about" tone="alt">
-      <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-        <Reveal className="lg:col-span-7">
-          <SectionHeader id="about" title="About" />
-          <div className="mt-5 space-y-4">
-            {about.paragraphs.map((text) => (
-              <p
-                key={text}
-                className="max-w-[65ch] text-[1.0625rem] leading-relaxed"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                {text}
+    <section id="about" className="section-block">
+      <div className="rail">
+        <h2 className="section-heading m-0">About</h2>
+
+        <div className="measure mt-8 space-y-8">
+          {/* Short first-person intro */}
+          <div className="space-y-4 text-[0.9375rem] leading-[1.65] text-[var(--ink-secondary)]">
+            {about.paragraphs.map((paragraph) => (
+              <p key={paragraph} className="m-0">
+                {paragraph}
               </p>
             ))}
           </div>
-        </Reveal>
 
-        <Reveal delay={0.05} className="lg:col-span-5 lg:pt-1">
-          <h3 className="eyebrow">Leadership</h3>
-          <ul className="mt-3 space-y-5 border-l-2 pl-5" style={{ borderColor: 'var(--accent-border)' }}>
-            {about.leadership.map((item) => (
-              <li key={`${item.role}-${item.organization}`}>
-                <p className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  {item.role}
-                  <span className="font-normal" style={{ color: 'var(--text-secondary)' }}>
-                    {' · '}
-                    {item.organization}
-                  </span>
-                </p>
-                <p className="mt-0.5 font-mono text-[13px]" style={{ color: 'var(--text-muted)' }}>
-                  {item.period}
-                </p>
-                {item.summary && (
-                  <p
-                    className="mt-1.5 text-[0.9375rem] leading-relaxed"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
-                    {item.summary}
-                  </p>
-                )}
-              </li>
+          {/* 4 plain lines of skills (no badges or progress bars) */}
+          <dl className="m-0 space-y-2 border-t border-[var(--rule)] pt-6 text-[0.9375rem] leading-[1.6]">
+            {skillLines.map((line) => (
+              <div
+                key={line.label}
+                className="grid grid-cols-1 gap-0.5 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-4"
+              >
+                <dt className="font-semibold text-[var(--ink)]">{line.label}</dt>
+                <dd className="m-0 text-[var(--ink-secondary)]">{line.items}</dd>
+              </div>
             ))}
-          </ul>
-        </Reveal>
+          </dl>
+
+          {/* Education */}
+          <div className="border-t border-[var(--rule)] pt-6">
+            <h3 className="m-0 text-[1rem] font-semibold text-[var(--ink)]">Education</h3>
+            <ul className="mt-3 mb-0 list-none space-y-3 p-0 text-[0.9375rem]">
+              {education.map((edu) => (
+                <li key={edu.institution}>
+                  <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
+                    <span className="font-medium text-[var(--ink)]">{edu.institution}</span>
+                    <span className="text-[0.875rem] text-[var(--ink-muted)] tabular-nums shrink-0">
+                      {edu.period} · {edu.metric}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 mb-0 text-[0.875rem] text-[var(--ink-secondary)]">
+                    {edu.degree}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Leadership & Certifications combined compactly */}
+          <div className="border-t border-[var(--rule)] pt-6">
+            <h3 className="m-0 text-[1rem] font-semibold text-[var(--ink)]">Leadership</h3>
+            <ul className="mt-3 mb-0 list-none space-y-2.5 p-0 text-[0.9375rem]">
+              {about.leadership.map((item) => (
+                <li key={`${item.role}-${item.organization}`}>
+                  <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
+                    <span className="text-[var(--ink)]">
+                      <span className="font-medium">{item.role}</span>, {item.organization}
+                    </span>
+                    <span className="text-[0.875rem] text-[var(--ink-muted)] tabular-nums shrink-0">
+                      {item.period}
+                    </span>
+                  </div>
+                  {item.summary ? (
+                    <p className="mt-0.5 mb-0 text-[0.875rem] text-[var(--ink-secondary)]">
+                      {item.summary}
+                    </p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="border-t border-[var(--rule)] pt-6">
+            <h3 className="m-0 text-[1rem] font-semibold text-[var(--ink)]">Certifications</h3>
+            <ul className="mt-3 mb-0 list-none space-y-2 p-0 text-[0.9375rem] text-[var(--ink-secondary)]">
+              {certifications.map((cert) => (
+                <li key={cert.title}>
+                  <span className="text-[var(--ink)]">{cert.title}</span> — {cert.issuer}
+                  {cert.status ? (
+                    <span className="text-[var(--ink-muted)]"> ({cert.status})</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
-    </Section>
+    </section>
   );
 }

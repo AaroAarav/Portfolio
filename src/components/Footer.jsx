@@ -2,13 +2,13 @@ import { profile } from '../data/profile';
 
 export function Footer() {
   return (
-    <footer className="border-t py-4" style={{ borderColor: 'var(--border)' }}>
-      <div className="page-container flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-        <p className="py-2 font-mono text-[13px]" style={{ color: 'var(--text-muted)' }}>
+    <footer className="border-t border-[var(--rule)] py-8">
+      <div className="rail flex flex-wrap items-center justify-between gap-4 text-[0.875rem] text-[var(--ink-muted)]">
+        <p className="m-0">
           {profile.name} · {profile.location}
         </p>
-        <a href="#top" className="action-link -ml-2.5 self-start font-mono text-[13px] sm:ml-0 sm:self-auto">
-          Back to top ↑
+        <a href="#top" className="quiet-link text-[var(--ink-muted)]">
+          Back to top
         </a>
       </div>
     </footer>
