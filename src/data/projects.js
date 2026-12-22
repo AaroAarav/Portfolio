@@ -1,11 +1,9 @@
 export const GITHUB_BASE_URL = 'https://github.com/AaroAarav/';
 
 /**
- * Three featured case studies. Each defines a distinct layout tailored
- * to its content:
- *   - 'split': asymmetric narrative + kiosk screenshot & FSM strip
- *   - 'wide-media': wide dashboard screenshot above 2-column narrative
- *   - 'protocol-trace': narrative paired with dry-run -> confirm -> audit trace
+ * Three featured case studies with varied layouts and progressive disclosure:
+ * concise summary upfront; full decision, proof, and interactive logic
+ * expand smoothly inside "More details".
  */
 export const caseStudies = [
   {
@@ -15,16 +13,20 @@ export const caseStudies = [
     repo: 'RoomBot',
     layout: 'split',
     stack: 'React, Tailwind CSS, FastAPI, SQLite, Pydantic, Whisper',
-    problem:
-      'Booking a meeting room from a corridor takes too many calendar taps, and ghost bookings leave rooms blocked when nobody shows up.',
+    problem: 'Booking meeting rooms quickly by voice, and freeing rooms nobody shows up to.',
+    highlights: [
+      'Hindi, Hinglish, and English voice kiosk where the LLM only extracts a validated Pydantic Intent.',
+      'Per-room asyncio locking against double bookings, no-show auto-release, Telegram alerts, and .ics invites.',
+    ],
     decision:
-      'The LLM only emits a Pydantic Intent JSON (with one automatic repair retry). Pure Python validates IST working hours, checks capacity, ranks at most two conflict alternatives, guards confirm_booking() with a per-room asyncio.Lock re-check, and verifies 4-digit cancel PINs.',
+      'The LLM never touches calendar state or cancellations. Pure Python validates IST working hours (09:00–19:00), checks room capacity, ranks at most two conflict alternatives, re-checks availability inside a per-room asyncio.Lock in confirm_booking(), and verifies 4-digit cancel PINs.',
     proof:
       '32 pytest tests covering time parsing, conflict ranking, API flows, and concurrent confirm races (test_race_condition.py), plus a 40-phrase Hindi/Hinglish/English eval set and live deployment.',
     fsmStates: ['PROPOSED', 'CONFIRMED', 'AWAITING_CHECKIN', 'RELEASED'],
     screenshot: 'screenshots/roombot.webp',
     screenshotAlt:
       'RoomBot voice kiosk interface showing Huddle A availability and today schedule timeline',
+    moreLabel: 'More details',
     links: {
       github: 'https://github.com/AaroAarav/RoomBot',
       live: 'https://roombot-bnw3.onrender.com/',
@@ -38,15 +40,24 @@ export const caseStudies = [
     repo: 'PingPulse',
     layout: 'wide-media',
     stack: 'MongoDB, Express, React, Node.js, Tailwind CSS, Recharts, Docker',
-    problem:
-      'Self-hosted uptime and latency monitoring for HTTP APIs without external SaaS or extra queue infrastructure.',
+    problem: 'Self-hosted uptime and latency monitoring for HTTP APIs without SaaS or Redis queues.',
+    highlights: [
+      'Scheduled HTTP checks with 10s deadline, single retry, latency charts, JWT auth, and 30-day MongoDB TTL.',
+      'SSRF net.BlockList guard on create, update, and manual redirect hops, backed by 110 automated tests and CI.',
+    ],
     decision:
-      'Disabled automatic redirects in axios (maxRedirects: 0) and enforced a net.BlockList + DNS lookup SSRF guard on create, update, and every manual redirect hop (up to 5). Scheduled checks with a single node-cron master tick over MongoDB nextCheckAt and a 30-day TTL index instead of a Redis worker queue.',
+      'Disabled automatic redirects in axios (maxRedirects: 0) and enforced a net.BlockList + DNS lookup SSRF guard on every manual hop (up to 5). Scheduled checks with one master node-cron tick querying MongoDB nextCheckAt instead of managing a separate Redis job queue.',
     proof:
       '110 Jest + Supertest + mongodb-memory-server + nock tests across 8 suites at 91.5% statement coverage, verified on every push by GitHub Actions CI (tests, client build, and docker compose build).',
+    ssrfSteps: [
+      { step: 'URL parsed', detail: 'http/https only, credentials stripped, allowPrivateTargets=false in prod' },
+      { step: 'DNS + BlockList', detail: 'dns.lookup({ all: true }) checked against IPv4/IPv6 private, loopback & 169.254.0.0/16' },
+      { step: 'Manual hops (<= 5)', detail: 'axios maxRedirects: 0; every 3xx Location re-validated before socket request' },
+    ],
     screenshot: 'screenshots/pingpulse.webp',
     screenshotAlt:
       'PingPulse uptime monitoring dashboard displaying active monitors, 24-hour uptime percentages, and failing endpoint callouts',
+    moreLabel: 'More details',
     links: {
       github: 'https://github.com/AaroAarav/PingPulse',
       video: 'https://drive.google.com/file/d/1vs1ClXM2yT-29EaZ-yo-ReRFxxyFlI2m/view',
@@ -60,19 +71,24 @@ export const caseStudies = [
     layout: 'protocol-trace',
     stack: 'Python, FastMCP, PostgreSQL, psycopg3, Docker',
     problem:
-      'Letting an MCP client such as Claude diagnose slow queries, lock trees, and table bloat without handing it unchecked destructive SQL.',
+      'Letting an MCP client diagnose slow queries, locks, and bloat without unchecked write access.',
+    highlights: [
+      '35 FastMCP tools across slow queries, lock trees, index health, YAML workflows, and session control.',
+      'State-changing tools default to confirm=False dry runs, block self-PID kills, and write to mcp_audit_log.',
+    ],
     decision:
-      'Every state-changing tool (vacuum_table, analyze_table, reindex_index, cancel_query, terminate_session) defaults to confirm=False and returns a dry-run warning first. Execution requires a second explicit call with confirm=True, blocks self-PID termination, and records every call to mcp_audit_log; dynamic SQL is locked to SELECT/WITH in a read-only transaction.',
+      'Every mutating tool (vacuum_table, analyze_table, reindex_index, cancel_query, terminate_session) returns a dry-run warning first and requires a second explicit call with confirm=True. Dynamic SQL is restricted to SELECT/WITH inside a read-only transaction.',
     proof:
-      '35 FastMCP tools across diagnostics, index health, YAML workflows, maintenance, and session control, with startup pg_stat_statements/role verification and uvx + Docker packaging.',
+      '35 registered FastMCP tools with startup PostgreSQL version, pg_stat_statements, and role checks, packaged for instant runs via uvx pg-auditor and Docker.',
     trace: {
       proposedCall: 'vacuum_table(table_name="orders", full=True)',
       dryRunGate:
-        'DRY RUN: VACUUM FULL orders; locks table exclusively. Re-call with confirm=True.',
+        'DRY RUN: VACUUM FULL orders; locks table exclusively. Re-call with confirm=True to proceed.',
       confirmedCall: 'vacuum_table(table_name="orders", full=True, confirm=True)',
       verifiedLog:
-        'EXECUTED -> INSERT INTO mcp_audit_log (db_user, tool_name, status, duration_ms)',
+        'EXECUTED (142.8ms) -> INSERT INTO mcp_audit_log (db_user, tool_name, status, duration_ms)',
     },
+    moreLabel: 'More details',
     links: {
       github: 'https://github.com/AaroAarav/Postgres-MCP-for-Auditing',
     },

@@ -1,6 +1,9 @@
+import { m } from 'motion/react';
 import { about } from '../data/about';
 import { certifications, education } from '../data/credentials';
 import { skillLines } from '../data/skills';
+
+const EASE = [0.22, 1, 0.36, 1];
 
 export function About() {
   return (
@@ -8,7 +11,13 @@ export function About() {
       <div className="rail">
         <h2 className="section-heading m-0">About</h2>
 
-        <div className="measure mt-8 space-y-8">
+        <m.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.42, ease: EASE }}
+          className="measure mt-8 space-y-8"
+        >
           {/* Short first-person intro */}
           <div className="space-y-4 text-[0.9375rem] leading-[1.65] text-[var(--ink-secondary)]">
             {about.paragraphs.map((paragraph) => (
@@ -51,7 +60,7 @@ export function About() {
             </ul>
           </div>
 
-          {/* Leadership & Certifications combined compactly */}
+          {/* Leadership */}
           <div className="border-t border-[var(--rule)] pt-6">
             <h3 className="m-0 text-[1rem] font-semibold text-[var(--ink)]">Leadership</h3>
             <ul className="mt-3 mb-0 list-none space-y-2.5 p-0 text-[0.9375rem]">
@@ -75,6 +84,7 @@ export function About() {
             </ul>
           </div>
 
+          {/* Certifications */}
           <div className="border-t border-[var(--rule)] pt-6">
             <h3 className="m-0 text-[1rem] font-semibold text-[var(--ink)]">Certifications</h3>
             <ul className="mt-3 mb-0 list-none space-y-2 p-0 text-[0.9375rem] text-[var(--ink-secondary)]">
@@ -88,7 +98,7 @@ export function About() {
               ))}
             </ul>
           </div>
-        </div>
+        </m.div>
       </div>
     </section>
   );

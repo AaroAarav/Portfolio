@@ -3,6 +3,7 @@
  * @property {string} name
  * @property {string} headline
  * @property {string} intro
+ * @property {string} statusLine
  * @property {string} location
  * @property {string} resumeFilename
  * @property {{ email: string, github: string, linkedin: string }} contact
@@ -15,6 +16,7 @@ export const profile = {
   headline: 'Full-Stack Developer · AI/ML & Generative AI Engineer',
   intro:
     'I build backend systems and AI tools where the model proposes and tested code decides.',
+  statusLine: 'B.Tech CSE (Data Science), graduating 2027',
   location: 'Gurugram, India',
   resumeFilename: 'Aarav_Resume.pdf',
   contact: {

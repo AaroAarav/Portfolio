@@ -37,7 +37,7 @@
   :focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
-    border-radius: 2px;
+    border-radius: 3px;
   }
 
   ::selection {
@@ -47,11 +47,11 @@
 }
 
 @layer components {
-  /* Single left-aligned page rail; demo and screenshots can span up to 60rem */
+  /* Single left-aligned page rail; hero visual and project showcases span up to 64rem */
   .rail {
     margin-inline: auto;
     width: 100%;
-    max-width: 60rem;
+    max-width: 64rem;
     padding-inline: 1.25rem;
   }
 
@@ -67,22 +67,22 @@
   }
 
   .section-block {
-    padding-top: 3.5rem;
-    padding-bottom: 1rem;
+    padding-top: 3.75rem;
+    padding-bottom: 1.25rem;
   }
 
   @media (min-width: 768px) {
     .section-block {
-      padding-top: 5rem;
-      padding-bottom: 1.5rem;
+      padding-top: 5.25rem;
+      padding-bottom: 1.75rem;
     }
   }
 
   .section-heading {
-    font-size: 1.375rem;
-    line-height: 1.25;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.025em;
     color: var(--ink);
     padding-bottom: 0.75rem;
     border-bottom: 1px solid var(--rule);
@@ -95,14 +95,69 @@
     text-decoration-color: var(--rule-strong);
     text-underline-offset: 4px;
     text-decoration-thickness: 1px;
-    transition: text-decoration-color 140ms ease, color 140ms ease;
+    transition: text-decoration-color 160ms ease, color 160ms ease;
   }
 
   .quiet-link:hover {
     text-decoration-color: var(--ink);
   }
 
+  /* Classic crisp rectangular buttons (no pills, no gradients) */
+  .btn-solid {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    border: 1px solid var(--ink);
+    border-radius: 6px;
+    background-color: var(--ink);
+    color: var(--bg);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  .btn-solid:hover {
+    opacity: 0.88;
+  }
+
+  .btn-solid:active {
+    transform: translateY(1px);
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.05rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+  }
+
+  .btn-outline:hover {
+    border-color: var(--ink);
+    background-color: var(--bg-subtle);
+  }
+
+  .btn-outline:active {
+    transform: translateY(1px);
+  }
+
   .nav-link {
+    position: relative;
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
@@ -110,7 +165,7 @@
     font-size: 0.9375rem;
     color: var(--ink-secondary);
     text-decoration: none;
-    transition: color 140ms ease;
+    transition: color 150ms ease;
   }
 
   .nav-link:hover,
@@ -118,44 +173,50 @@
     color: var(--ink);
   }
 
-  .nav-link[data-active] {
-    text-decoration: underline;
-    text-underline-offset: 6px;
-    text-decoration-thickness: 1.5px;
-  }
-
   .theme-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
     padding-inline: 0.5rem;
     border: 1px solid var(--rule);
-    border-radius: 4px;
+    border-radius: 6px;
     background-color: var(--bg);
     color: var(--ink-secondary);
-    font-size: 0.875rem;
     cursor: pointer;
-    transition: border-color 140ms ease, color 140ms ease;
+    transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
   }
 
   .theme-toggle:hover {
     border-color: var(--rule-strong);
+    background-color: var(--bg-subtle);
     color: var(--ink);
+  }
+
+  /* Project showcase panel — quiet editorial surface with crisp hairline */
+  .showcase {
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background-color: var(--bg-subtle);
+    transition: border-color 200ms ease;
+  }
+
+  .showcase:hover {
+    border-color: var(--rule-strong);
   }
 
   /* Semantic boundary frames — strictly reserved for Proposed vs Verified */
   .frame-proposed {
     border: 1.5px dashed var(--proposed-border);
     background-color: var(--bg-panel);
-    border-radius: 4px;
+    border-radius: 6px;
   }
 
   .frame-verified {
     border: 1.5px solid var(--verified-border);
     background-color: var(--bg-panel);
-    border-radius: 4px;
+    border-radius: 6px;
   }
 
   .label-proposed {
@@ -166,20 +227,21 @@
     color: var(--verified);
   }
 
-  /* Demo request switcher tabs (flat rectangular, zero pills) */
+  /* Demo request switcher tabs (crisp rectangular, zero pills) */
   .demo-tab {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem;
+    min-height: 2.5rem;
     padding: 0 0.875rem;
     border: 1px solid var(--rule);
-    border-radius: 4px;
+    border-radius: 5px;
     background-color: var(--bg);
     color: var(--ink-secondary);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     cursor: pointer;
-    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
   }
 
   .demo-tab:hover {
@@ -193,20 +255,50 @@
     color: var(--bg);
   }
 
+  /* Progressive disclosure toggle button ("More details") */
+  .details-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+
+  .details-toggle:hover {
+    border-color: var(--ink);
+    background-color: var(--bg-panel);
+  }
+
   @media (min-width: 1024px) and (pointer: fine) {
     .demo-tab,
-    .theme-toggle,
-    .nav-link {
+    .nav-link,
+    .details-toggle {
       min-height: 2.25rem;
     }
   }
 
-  /* Quiet screenshot frame */
+  /* Quiet screenshot frame with subtle zoom hover */
   .shot-frame {
     border: 1px solid var(--rule);
-    border-radius: 4px;
+    border-radius: 6px;
     overflow: hidden;
-    background-color: var(--bg-subtle);
+    background-color: var(--bg-panel);
+  }
+
+  .shot-frame img {
+    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .showcase:hover .shot-frame img {
+    transform: scale(1.015);
   }
 
   .tabular-nums {
@@ -216,10 +308,21 @@
 
 @media (prefers-reduced-motion: reduce) {
   .quiet-link,
+  .btn-solid,
+  .btn-outline,
   .nav-link,
   .theme-toggle,
-  .demo-tab {
+  .showcase,
+  .demo-tab,
+  .details-toggle,
+  .shot-frame img {
     transition: none;
+  }
+
+  .btn-solid:active,
+  .btn-outline:active,
+  .showcase:hover .shot-frame img {
+    transform: none;
   }
 }
 

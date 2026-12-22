@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import { m } from 'motion/react';
 import { profile } from '../data/profile';
+
+const EASE = [0.22, 1, 0.36, 1];
 
 export function Contact() {
   const [copied, setCopied] = useState(false);
@@ -20,7 +23,13 @@ export function Contact() {
       <div className="rail">
         <h2 className="section-heading m-0">Contact</h2>
 
-        <div className="measure mt-6">
+        <m.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.4, ease: EASE }}
+          className="measure mt-6"
+        >
           <p className="m-0 text-[0.9375rem] leading-[1.65] text-[var(--ink-secondary)]">
             Based in {profile.location}. The fastest way to reach me is email.
           </p>
@@ -70,7 +79,7 @@ export function Contact() {
           <span className="sr-only" aria-live="polite">
             {copied ? 'Email address copied to clipboard.' : ''}
           </span>
-        </div>
+        </m.div>
       </div>
     </section>
   );

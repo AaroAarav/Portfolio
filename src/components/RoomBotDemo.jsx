@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { AnimatePresence, m } from 'motion/react';
 import {
   ROOMBOT_CONFIG,
   ROOMBOT_SCENARIOS,
@@ -6,10 +7,12 @@ import {
   evaluateRoomBotIntent,
 } from '../data/roombotDemo';
 
+const EASE = [0.22, 1, 0.36, 1];
+
 function IntentJson({ intent }) {
   const entries = Object.entries(intent);
   return (
-    <pre className="m-0 overflow-x-auto text-[0.66rem] sm:text-[0.78rem] leading-[1.55] text-[var(--ink)]">
+    <pre className="m-0 overflow-x-auto text-[0.68rem] sm:text-[0.78rem] leading-[1.55] text-[var(--ink)]">
       <code>
         {'{\n'}
         {entries.map(([key, val], index) => {
@@ -52,14 +55,14 @@ export function RoomBotDemo() {
   const huddleBooking = SCRIPTED_BOOKINGS.find((b) => b.room_id === ROOMBOT_CONFIG.kioskRoomId);
 
   return (
-    <section
+    <div
       aria-label="RoomBot interactive simulation"
-      className="mt-7 border border-[var(--rule)] rounded-[4px] bg-[var(--bg-subtle)] p-4 sm:p-5 font-mono"
+      className="border border-[var(--rule)] rounded-[6px] bg-[var(--bg)] p-4 sm:p-5 font-mono"
     >
       {/* Simulation header & scripted kiosk state */}
       <div className="flex flex-col gap-1 border-b border-[var(--rule)] pb-3 md:flex-row md:items-baseline md:justify-between">
         <div className="text-[0.8125rem] font-semibold text-[var(--ink)]">
-          RoomBot · Simulation{' '}
+          Interactive simulation{' '}
           <span className="font-normal text-[var(--ink-muted)]">(client-side scripted data)</span>
         </div>
         <div className="text-[0.72rem] sm:text-[0.75rem] text-[var(--ink-muted)] tabular-nums">
@@ -67,7 +70,6 @@ export function RoomBotDemo() {
         </div>
       </div>
 
-      {/* Existing calendar state so the conflict rule is transparent */}
       <div className="mt-2.5 text-[0.72rem] sm:text-[0.75rem] leading-[1.5] text-[var(--ink-secondary)]">
         <span className="text-[var(--ink-muted)]">Busy today: </span>
         Huddle A 2:00–3:00 PM ({huddleBooking?.booker_name}, CONFIRMED) · Studio C 2:30–3:30 PM ·
@@ -75,7 +77,7 @@ export function RoomBotDemo() {
       </div>
 
       {/* Request picker + spoken utterance */}
-      <div className="mt-3.5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div
           className="flex flex-wrap items-center gap-2 shrink-0"
           role="group"
@@ -97,14 +99,23 @@ export function RoomBotDemo() {
           })}
         </div>
 
-        <div className="border-l-2 border-[var(--rule-strong)] pl-3 min-w-0 lg:flex-1 lg:ml-3">
-          <p className="m-0 text-[0.84rem] sm:text-[0.875rem] font-medium text-[var(--ink)] break-words">
-            &gt; &ldquo;{scenario.utterance}&rdquo;
-          </p>
-          {scenario.gloss ? (
-            <p className="mt-0.5 mb-0 text-[0.72rem] text-[var(--ink-muted)]">{scenario.gloss}</p>
-          ) : null}
-        </div>
+        <AnimatePresence mode="wait" initial={false}>
+          <m.div
+            key={scenario.id}
+            initial={{ opacity: 0, x: 6 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -6 }}
+            transition={{ duration: 0.18, ease: EASE }}
+            className="border-l-2 border-[var(--rule-strong)] pl-3 min-w-0 lg:flex-1 lg:ml-3"
+          >
+            <p className="m-0 text-[0.84rem] sm:text-[0.875rem] font-medium text-[var(--ink)] break-words">
+              &gt; &ldquo;{scenario.utterance}&rdquo;
+            </p>
+            {scenario.gloss ? (
+              <p className="mt-0.5 mb-0 text-[0.72rem] text-[var(--ink-muted)]">{scenario.gloss}</p>
+            ) : null}
+          </m.div>
+        </AnimatePresence>
       </div>
 
       {/* Propose vs Decide boundary */}
@@ -115,7 +126,17 @@ export function RoomBotDemo() {
             <span className="label-proposed font-semibold">Model proposes</span>
             <span className="text-[var(--ink-muted)]">Intent · schemas.py</span>
           </div>
-          <IntentJson intent={scenario.intent} />
+          <AnimatePresence mode="wait" initial={false}>
+            <m.div
+              key={scenario.id}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: EASE }}
+            >
+              <IntentJson intent={scenario.intent} />
+            </m.div>
+          </AnimatePresence>
         </div>
 
         {/* Right: Tested code decides (solid #0F7B55) */}
@@ -127,8 +148,13 @@ export function RoomBotDemo() {
             </div>
 
             <ul className="m-0 list-none space-y-2 p-0 text-[0.75rem] sm:text-[0.78rem] leading-[1.45]">
-              {decision.checks.map((check) => (
-                <li key={check.rule}>
+              {decision.checks.map((check, idx) => (
+                <m.li
+                  key={`${scenario.id}-${check.rule}`}
+                  initial={{ opacity: 0, x: -5 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.2, delay: idx * 0.055, ease: EASE }}
+                >
                   <div className="flex items-baseline gap-2">
                     <span
                       className={
@@ -144,12 +170,18 @@ export function RoomBotDemo() {
                   <div className="pl-[3.6rem] text-[0.72rem] text-[var(--ink-secondary)] break-words">
                     {check.detail}
                   </div>
-                </li>
+                </m.li>
               ))}
             </ul>
           </div>
 
-          <div className="mt-3.5 border-t border-[var(--rule)] pt-2.5 text-[0.75rem] sm:text-[0.78rem]">
+          <m.div
+            key={`${scenario.id}-verdict`}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, delay: 0.2, ease: EASE }}
+            className="mt-3.5 border-t border-[var(--rule)] pt-2.5 text-[0.75rem] sm:text-[0.78rem]"
+          >
             <p
               className={
                 decision.accepted
@@ -180,38 +212,27 @@ export function RoomBotDemo() {
                 {decision.stateTransition}
               </p>
             )}
-          </div>
+          </m.div>
         </div>
       </div>
 
-      {/* Semantic key + repo reference */}
-      <div className="mt-3.5 flex flex-col gap-2 border-t border-[var(--rule)] pt-2.5 text-[0.72rem] text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-          <span className="inline-flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="inline-block h-2.5 w-5 border-[1.5px] border-dashed border-[var(--proposed-border)]"
-            />
-            <span className="label-proposed">Proposed</span> (untrusted LLM output)
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="inline-block h-2.5 w-5 border-[1.5px] border-solid border-[var(--verified-border)]"
-            />
-            <span className="label-verified">Verified</span> (deterministic rules)
-          </span>
-        </div>
-
-        <a
-          href="https://github.com/AaroAarav/RoomBot"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="quiet-link self-start sm:self-auto"
-        >
-          Read RoomBot source
-        </a>
+      {/* Semantic key */}
+      <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-[var(--rule)] pt-2.5 text-[0.72rem] text-[var(--ink-muted)]">
+        <span className="inline-flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="inline-block h-2.5 w-5 border-[1.5px] border-dashed border-[var(--proposed-border)]"
+          />
+          <span className="label-proposed">Proposed</span> (untrusted LLM output)
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="inline-block h-2.5 w-5 border-[1.5px] border-solid border-[var(--verified-border)]"
+          />
+          <span className="label-verified">Verified</span> (deterministic rules)
+        </span>
       </div>
-    </section>
+    </div>
   );
 }

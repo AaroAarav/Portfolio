@@ -1,3 +1,4 @@
+import { AnimatePresence, m } from 'motion/react';
 import { profile } from '../data/profile';
 
 function SunIcon() {
@@ -59,6 +60,14 @@ export function Navbar({ activeSection, theme, onToggleTheme }) {
                   className="nav-link text-[0.875rem] sm:text-[0.9375rem]"
                 >
                   {section.label}
+                  {isActive ? (
+                    <m.span
+                      layoutId="nav-active-bar"
+                      aria-hidden="true"
+                      className="absolute right-0 bottom-0 left-0 h-[1.5px] bg-[var(--ink)]"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    />
+                  ) : null}
                 </a>
               );
             })}
@@ -71,7 +80,18 @@ export function Navbar({ activeSection, theme, onToggleTheme }) {
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           >
-            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+            <AnimatePresence mode="wait" initial={false}>
+              <m.span
+                key={theme}
+                initial={{ opacity: 0, rotate: -25, scale: 0.85 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: 25, scale: 0.85 }}
+                transition={{ duration: 0.16 }}
+                className="inline-flex"
+              >
+                {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+              </m.span>
+            </AnimatePresence>
           </button>
         </div>
       </div>
