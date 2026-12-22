@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { m, useReducedMotion } from 'motion/react';
 
 export function Reveal({ children, className = '', delay = 0 }) {
   const prefersReduced = useReducedMotion();
@@ -44,7 +44,7 @@ export function Reveal({ children, className = '', delay = 0 }) {
   }
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       className={className}
       initial={{ opacity: 0, y: 10 }}
@@ -52,6 +52,6 @@ export function Reveal({ children, className = '', delay = 0 }) {
       transition={{ duration: 0.28, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
