@@ -1,160 +1,152 @@
-/**
- * @typedef {'AI & Agents' | 'Full Stack' | 'Backend & Systems'} ProjectFilterCategory
- *
- * @typedef {Object} FeaturedProject
- * @property {string} id
- * @property {string} title
- * @property {string} repo
- * @property {string} categoryLabel
- * @property {ProjectFilterCategory[]} filterCategories
- * @property {string} problem
- * @property {string[]} highlights
- * @property {string[]} tech
- * @property {string} [liveUrl]
- * @property {string} [videoUrl]
- * @property {string} [screenshot]
- * @property {string} [screenshotAlt]
- * @property {string} [roleBadge]
- * @property {string} [paperNote]
- *
- * @typedef {Object} CompactProject
- * @property {string} repo
- * @property {string} description
- * @property {string} [tag]
- * @property {string} [demoUrl]
- */
-
 export const GITHUB_BASE_URL = 'https://github.com/AaroAarav/';
 
-/** @type {Array<'All' | ProjectFilterCategory>} */
-export const PROJECT_FILTERS = ['All', 'AI & Agents', 'Full Stack', 'Backend & Systems'];
-
-/** @type {FeaturedProject[]} */
-export const featuredProjects = [
+/**
+ * Three featured case studies with varied layouts and progressive disclosure:
+ * concise summary upfront; full decision, proof, and interactive logic
+ * expand smoothly inside "More details".
+ */
+export const caseStudies = [
   {
     id: 'roombot',
+    index: '01',
     title: 'RoomBot',
     repo: 'RoomBot',
-    categoryLabel: 'Generative AI · Full Stack',
-    filterCategories: ['AI & Agents', 'Full Stack'],
-    problem: 'Booking meeting rooms quickly, and freeing rooms nobody shows up to.',
+    layout: 'split',
+    stack: 'React, Tailwind CSS, FastAPI, SQLite, Pydantic, Whisper',
+    problem: 'Booking meeting rooms quickly by voice, and freeing rooms nobody shows up to.',
     highlights: [
-      'Voice booking in Hindi, Hinglish, and English. The LLM only extracts a validated intent; plain Python enforces the booking rules.',
-      'Per-room locking against double bookings (with a race-condition test), auto-release of no-shows, Telegram alerts, and .ics calendar invites.',
+      'Hindi, Hinglish, and English voice kiosk where the LLM only extracts a validated Pydantic Intent.',
+      'Per-room asyncio locking against double bookings, no-show auto-release, Telegram alerts, and .ics invites.',
     ],
-    tech: ['React', 'Tailwind CSS', 'FastAPI', 'SQLite', 'Pydantic', 'Whisper'],
-    liveUrl: 'https://roombot-bnw3.onrender.com/',
-    videoUrl: 'https://drive.google.com/file/d/1ZzC1A96cNXgyrZCzYaiwi4ALYWA2tj60/view',
+    decision:
+      'The LLM never touches calendar state or cancellations. Pure Python validates IST working hours (09:00–19:00), checks room capacity, ranks at most two conflict alternatives, re-checks availability inside a per-room asyncio.Lock in confirm_booking(), and verifies 4-digit cancel PINs.',
+    proof:
+      '32 pytest tests covering time parsing, conflict ranking, API flows, and concurrent confirm races (test_race_condition.py), plus a 40-phrase Hindi/Hinglish/English eval set and live deployment.',
+    fsmStates: ['PROPOSED', 'CONFIRMED', 'AWAITING_CHECKIN', 'RELEASED'],
     screenshot: 'screenshots/roombot.webp',
-    screenshotAlt: 'RoomBot voice kiosk interface showing live room availability and daily schedule timeline',
+    screenshotAlt:
+      'RoomBot voice kiosk interface showing Huddle A availability and today schedule timeline',
+    moreLabel: 'More details',
+    links: {
+      github: 'https://github.com/AaroAarav/RoomBot',
+      live: 'https://roombot-bnw3.onrender.com/',
+      video: 'https://drive.google.com/file/d/1ZzC1A96cNXgyrZCzYaiwi4ALYWA2tj60/view',
+    },
   },
   {
     id: 'pingpulse',
+    index: '02',
     title: 'PingPulse',
     repo: 'PingPulse',
-    categoryLabel: 'Full Stack · Backend · DevOps',
-    filterCategories: ['Full Stack', 'Backend & Systems'],
-    problem: 'Self-hosted uptime and latency monitoring for sites and APIs.',
+    layout: 'wide-media',
+    stack: 'MongoDB, Express, React, Node.js, Tailwind CSS, Recharts, Docker',
+    problem: 'Self-hosted uptime and latency monitoring for HTTP APIs without SaaS or Redis queues.',
     highlights: [
-      'Scheduled checks with timeout and retry, latency history charts, JWT auth, and 30-day TTL retention.',
-      'SSRF guard, backend test suite, and GitHub Actions CI that also builds the Docker setup.',
+      'Scheduled HTTP checks with 10s deadline, single retry, latency charts, JWT auth, and 30-day MongoDB TTL.',
+      'SSRF net.BlockList guard on create, update, and manual redirect hops, backed by 110 automated tests and CI.',
     ],
-    tech: ['MongoDB', 'Express', 'React', 'Node.js', 'Tailwind CSS', 'Recharts', 'Docker'],
-    videoUrl: 'https://drive.google.com/file/d/1vs1ClXM2yT-29EaZ-yo-ReRFxxyFlI2m/view',
+    decision:
+      'Disabled automatic redirects in axios (maxRedirects: 0) and enforced a net.BlockList + DNS lookup SSRF guard on every manual hop (up to 5). Scheduled checks with one master node-cron tick querying MongoDB nextCheckAt instead of managing a separate Redis job queue.',
+    proof:
+      '110 Jest + Supertest + mongodb-memory-server + nock tests across 8 suites at 91.5% statement coverage, verified on every push by GitHub Actions CI (tests, client build, and docker compose build).',
+    ssrfSteps: [
+      { step: 'URL parsed', detail: 'http/https only, credentials stripped, allowPrivateTargets=false in prod' },
+      { step: 'DNS + BlockList', detail: 'dns.lookup({ all: true }) checked against IPv4/IPv6 private, loopback & 169.254.0.0/16' },
+      { step: 'Manual hops (<= 5)', detail: 'axios maxRedirects: 0; every 3xx Location re-validated before socket request' },
+    ],
     screenshot: 'screenshots/pingpulse.webp',
-    screenshotAlt: 'PingPulse uptime monitoring dashboard displaying active monitors, 24-hour uptime percentages, and status filters',
+    screenshotAlt:
+      'PingPulse uptime monitoring dashboard displaying active monitors, 24-hour uptime percentages, and failing endpoint callouts',
+    moreLabel: 'More details',
+    links: {
+      github: 'https://github.com/AaroAarav/PingPulse',
+      video: 'https://drive.google.com/file/d/1vs1ClXM2yT-29EaZ-yo-ReRFxxyFlI2m/view',
+    },
   },
   {
-    id: 'postgres-dba-auditor',
-    title: 'PostgreSQL DBA Auditor MCP',
+    id: 'postgres-mcp-auditor',
+    index: '03',
+    title: 'Postgres MCP Auditor',
     repo: 'Postgres-MCP-for-Auditing',
-    categoryLabel: 'Agentic AI · Developer Tools',
-    filterCategories: ['AI & Agents', 'Backend & Systems'],
-    problem: 'Letting an MCP client diagnose and maintain a PostgreSQL database with guardrails.',
+    layout: 'protocol-trace',
+    stack: 'Python, FastMCP, PostgreSQL, psycopg3, Docker',
+    problem:
+      'Letting an MCP client diagnose slow queries, locks, and bloat without unchecked write access.',
     highlights: [
-      '35 tools for slow queries, locks, bloat, and index analysis.',
-      'State-changing actions default to a dry run, require explicit confirmation, and are audit-logged.',
+      '35 FastMCP tools across slow queries, lock trees, index health, YAML workflows, and session control.',
+      'State-changing tools default to confirm=False dry runs, block self-PID kills, and write to mcp_audit_log.',
     ],
-    tech: ['Python', 'FastMCP', 'PostgreSQL', 'Docker'],
-  },
-  {
-    id: 'anomaly-detection-benchmark',
-    title: 'Anomaly Detection Benchmark, HPE CPP',
-    repo: 'Flow-Anomaly-Detection',
-    categoryLabel: 'Systems · ML',
-    filterCategories: ['Backend & Systems', 'AI & Agents'],
-    roleBadge: 'Team Lead',
-    problem: 'Comparing lightweight anomaly detectors on network flow and time-series data.',
-    highlights: [
-      '15 algorithms behind one C interface, reporting F1, latency, and peak RAM.',
-      'Optuna hyperparameter tuning paired with a Python GUI for running and inspecting benchmarks.',
-    ],
-    tech: ['C', 'Python', 'Optuna', 'Make'],
-  },
-  {
-    id: 'wildcareai2',
-    title: 'WildCareAI2',
-    repo: 'WildCareAI2',
-    categoryLabel: 'Computer Vision · Research',
-    filterCategories: ['AI & Agents'],
-    problem: 'Detecting African wildlife (buffalo, elephant, rhino, zebra).',
-    highlights: [
-      'Data preparation pipeline plus training and evaluation of YOLOv8, Faster R-CNN, EfficientDet, and DETR.',
-      'Best result: YOLOv8m reaching 90.4% mAP@50 on the test set.',
-    ],
-    paperNote:
-      'Paper: "Benchmarking Modern Object Detectors for Conservation of African Wildlife" — presented at ISDS-2026.',
-    tech: ['Python', 'PyTorch', 'YOLOv8'],
-  },
-  {
-    id: 'autonomous-analyst',
-    title: 'Autonomous Analyst Command Center',
-    repo: 'autonomous-analyst',
-    categoryLabel: 'Agentic AI · Computer Vision',
-    filterCategories: ['AI & Agents', 'Backend & Systems'],
-    problem: 'Turning a camera feed into searchable events and risk assessments using local models.',
-    highlights: [
-      'YOLO object detection paired with CLIP embeddings stored in Qdrant for semantic event search.',
-      'LangGraph agent with local Ollama vision models, PostgreSQL telemetry, and a Streamlit UI.',
-    ],
-    tech: [
-      'Python',
-      'FastAPI',
-      'LangGraph',
-      'Ollama',
-      'YOLO',
-      'CLIP',
-      'Qdrant',
-      'PostgreSQL',
-      'Docker',
-      'Streamlit',
-    ],
+    decision:
+      'Every mutating tool (vacuum_table, analyze_table, reindex_index, cancel_query, terminate_session) returns a dry-run warning first and requires a second explicit call with confirm=True. Dynamic SQL is restricted to SELECT/WITH inside a read-only transaction.',
+    proof:
+      '35 registered FastMCP tools with startup PostgreSQL version, pg_stat_statements, and role checks, packaged for instant runs via uvx pg-auditor and Docker.',
+    trace: {
+      proposedCall: 'vacuum_table(table_name="orders", full=True)',
+      dryRunGate:
+        'DRY RUN: VACUUM FULL orders; locks table exclusively. Re-call with confirm=True to proceed.',
+      confirmedCall: 'vacuum_table(table_name="orders", full=True, confirm=True)',
+      verifiedLog:
+        'EXECUTED (142.8ms) -> INSERT INTO mcp_audit_log (db_user, tool_name, status, duration_ms)',
+    },
+    moreLabel: 'More details',
+    links: {
+      github: 'https://github.com/AaroAarav/Postgres-MCP-for-Auditing',
+    },
   },
 ];
 
-/** @type {CompactProject[]} */
-export const moreWork = [
+/**
+ * Compact text list of all other projects.
+ * WildCareAI2 keeps its 90.4% mAP@50 metric and ISDS-2026 paper visible.
+ */
+export const otherProjects = [
+  {
+    repo: 'WildCareAI2',
+    title: 'WildCareAI2',
+    summary:
+      'African wildlife object detection (YOLOv8, Faster R-CNN, EfficientDet, DETR); YOLOv8m reached 90.4% mAP@50 on the test set.',
+    note:
+      'Paper: "Benchmarking Modern Object Detectors for Conservation of African Wildlife", presented at ISDS-2026.',
+  },
+  {
+    repo: 'Flow-Anomaly-Detection',
+    title: 'Flow-Anomaly-Detection',
+    summary:
+      '15 lightweight anomaly detectors behind one C interface measuring F1, latency, and peak RAM, with Optuna tuning and a Python GUI (Team Lead, HPE CPP).',
+  },
+  {
+    repo: 'autonomous-analyst',
+    title: 'autonomous-analyst',
+    summary:
+      'Local camera feed to searchable events: YOLO + CLIP embeddings in Qdrant, LangGraph agent with Ollama vision models, PostgreSQL telemetry, and Streamlit.',
+  },
   {
     repo: 'MCP-API',
-    description:
-      'PostgreSQL SRE MCP server; FastMCP client layer over a FastAPI service with hardcoded SQL.',
+    title: 'MCP-API',
+    summary:
+      'PostgreSQL SRE MCP server: FastMCP client layer over a FastAPI service with hardcoded SQL.',
   },
   {
     repo: 'InteriorDesigner',
-    description: 'Room redesign with Stable Diffusion 1.5 and ControlNet (Canny and depth).',
+    title: 'InteriorDesigner',
+    summary:
+      'Room redesign pipeline using Stable Diffusion 1.5 and ControlNet (Canny and depth).',
   },
   {
     repo: 'MarathonNexus',
-    tag: 'Collaborative',
-    description: 'Event management platform (React, FastAPI, PostgreSQL, Redis, Celery, Nginx).',
+    title: 'MarathonNexus',
+    summary:
+      'Collaborative event management platform built with React, FastAPI, PostgreSQL, Redis, Celery, and Nginx.',
   },
   {
     repo: 'social-media-visualizer',
-    description: 'MERN and D3.js graph visualisation with BFS and Socket.IO.',
+    title: 'social-media-visualizer',
+    summary: 'MERN and D3.js graph visualisation with BFS and Socket.IO.',
   },
   {
     repo: 'ModernWIE',
-    description: 'IEEE WIE MUJ website (React).',
+    title: 'ModernWIE',
+    summary: 'IEEE WIE MUJ website built in React.',
     demoUrl: 'https://modern-wie.vercel.app',
   },
 ];

@@ -16,7 +16,7 @@ export const education = [
   {
     institution: 'Manipal University Jaipur',
     degree: 'B.Tech Computer Science (Data Science) Hons.',
-    period: 'August 2023 – May 2027',
+    period: 'Aug 2023 – May 2027',
     metric: 'CGPA 9.33',
   },
   {

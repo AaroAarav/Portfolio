@@ -1,154 +1,100 @@
-import { useEffect, useRef, useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { AnimatePresence, m } from 'motion/react';
 import { profile } from '../data/profile';
 
-export function Navbar({ activeSection, theme, onToggleTheme }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const headerRef = useRef(null);
-  const toggleRef = useRef(null);
-
-  // Close the mobile menu on Escape, outside click, or when resizing to desktop.
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setMenuOpen(false);
-        toggleRef.current?.focus();
-      }
-    };
-    const onPointerDown = (event) => {
-      if (headerRef.current && !headerRef.current.contains(event.target)) setMenuOpen(false);
-    };
-    const desktop = window.matchMedia('(min-width: 768px)');
-    const onBreakpoint = (event) => {
-      if (event.matches) setMenuOpen(false);
-    };
-
-    document.addEventListener('keydown', onKeyDown);
-    document.addEventListener('pointerdown', onPointerDown);
-    desktop.addEventListener('change', onBreakpoint);
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      document.removeEventListener('pointerdown', onPointerDown);
-      desktop.removeEventListener('change', onBreakpoint);
-    };
-  }, [menuOpen]);
-
-  const themeLabel = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
-
+function SunIcon() {
   return (
-    <header
-      ref={headerRef}
-      className="sticky top-0 z-40 border-b backdrop-blur-md"
-      style={{ backgroundColor: 'var(--bg-nav)', borderColor: 'var(--border)' }}
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="h-4 w-4"
     >
-      <div className="page-container flex h-16 items-center justify-between gap-4">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="h-4 w-4"
+    >
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+    </svg>
+  );
+}
+
+export function Navbar({ activeSection, theme, onToggleTheme }) {
+  return (
+    <header className="sticky top-0 z-40 border-b border-[var(--rule)] bg-[var(--bg)]">
+      <div className="rail flex h-14 items-center justify-between gap-4">
         <a
           href="#top"
-          className="-ml-1 inline-flex min-h-11 items-center gap-2.5 rounded-md px-1 text-[0.9375rem] font-semibold tracking-tight"
-          style={{ color: 'var(--text-primary)' }}
-          onClick={() => setMenuOpen(false)}
+          className="text-base font-semibold tracking-[-0.02em] text-[var(--ink)] no-underline"
         >
-          <span
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md border font-mono text-[13px] font-bold"
-            style={{
-              borderColor: 'var(--border-strong)',
-              backgroundColor: 'var(--bg-card)',
-              color: 'var(--accent)',
-            }}
-            aria-hidden="true"
-          >
-            A
-          </span>
-          <span>{profile.name}</span>
+          {profile.name}
         </a>
 
-        <nav aria-label="Primary navigation" className="hidden md:block">
-          <ul className="flex items-center gap-0.5 lg:gap-1">
-            {profile.navSections.map((item) => {
-              const isActive = activeSection === item.id;
+        <div className="flex items-center gap-2.5 sm:gap-6">
+          <nav aria-label="Primary" className="flex items-center gap-3 sm:gap-6">
+            {profile.navSections.map((section) => {
+              const isActive = activeSection === section.id;
               return (
-                <li key={item.id}>
-                  <a
-                    href={`#${item.id}`}
-                    aria-current={isActive ? 'location' : undefined}
-                    className="nav-link relative inline-flex h-10 items-center rounded-md px-2.5 text-[0.9375rem] font-medium transition-colors lg:px-3"
-                    data-active={isActive || undefined}
-                  >
-                    {item.label}
-                    <span
+                <a
+                  key={section.id}
+                  href={`#${section.id}`}
+                  data-active={isActive ? '' : undefined}
+                  aria-current={isActive ? 'location' : undefined}
+                  className="nav-link text-[0.875rem] sm:text-[0.9375rem]"
+                >
+                  {section.label}
+                  {isActive ? (
+                    <m.span
+                      layoutId="nav-active-bar"
                       aria-hidden="true"
-                      className="absolute inset-x-2.5 -bottom-3 h-0.5 rounded-full transition-opacity lg:inset-x-3"
-                      style={{ backgroundColor: 'var(--accent)', opacity: isActive ? 1 : 0 }}
+                      className="absolute right-0 bottom-0 left-0 h-[1.5px] bg-[var(--ink)]"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                     />
-                  </a>
-                </li>
+                  ) : null}
+                </a>
               );
             })}
-          </ul>
-        </nav>
+          </nav>
 
-        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label={themeLabel}
-            title={themeLabel}
-            className="icon-btn"
+            className="theme-toggle shrink-0"
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           >
-            {theme === 'dark' ? (
-              <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
-            ) : (
-              <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
-            )}
-          </button>
-
-          <button
-            ref={toggleRef}
-            type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav"
-            className="icon-btn md:hidden"
-          >
-            {menuOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            )}
+            <AnimatePresence mode="wait" initial={false}>
+              <m.span
+                key={theme}
+                initial={{ opacity: 0, rotate: -25, scale: 0.85 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: 25, scale: 0.85 }}
+                transition={{ duration: 0.16 }}
+                className="inline-flex"
+              >
+                {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+              </m.span>
+            </AnimatePresence>
           </button>
         </div>
       </div>
-
-      {menuOpen && (
-        <nav
-          id="mobile-nav"
-          aria-label="Mobile navigation"
-          className="mobile-nav border-t md:hidden"
-          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-canvas)' }}
-        >
-          <ul className="page-container flex flex-col gap-0.5 py-2">
-            {profile.navSections.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <li key={item.id}>
-                  <a
-                    href={`#${item.id}`}
-                    aria-current={isActive ? 'location' : undefined}
-                    onClick={() => setMenuOpen(false)}
-                    className="nav-link flex min-h-12 items-center rounded-md px-3 text-base font-medium"
-                    data-active={isActive || undefined}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      )}
     </header>
   );
 }

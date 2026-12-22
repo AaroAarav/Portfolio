@@ -18,9 +18,7 @@ export const experience = [
     period: 'May 2026 – July 2026',
     highlights: [
       'Built the Analysis Engine microservice for a 4-service GTM Intelligence Platform: deterministic prospect scoring from technology stack, hiring, funding, compliance, and growth signals.',
-      'Built an AI rescoring pipeline combining web search with LLM reasoning to produce evidence-backed recommendations.',
       'Built a PostgreSQL SRE MCP server (FastMCP, FastAPI) with hardcoded SQL, role-based access control, audit logging, caching, and connection pooling.',
-      'Automated n8n workflows integrating LLMs, APIs, and enterprise services.',
     ],
   },
   {
